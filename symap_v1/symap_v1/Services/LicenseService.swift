@@ -21,7 +21,7 @@ struct LicenseService {
             if let d = document, d.exists {
                 let data = d.data()
                 let app = data?["approved"] as? Bool ?? false
-                let adm = adminEmail.contains(user.email ?? "")
+                let adm = user.email?.lowercased() == adminEmail
                 let saveMeasurements = data?["saveMeasurements"] as? Bool ?? false
                 
                 if !app && !adm { completion(false, "Em análise.", saveMeasurements); return }
