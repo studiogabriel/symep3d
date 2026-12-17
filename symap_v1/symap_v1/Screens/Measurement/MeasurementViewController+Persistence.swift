@@ -19,6 +19,7 @@ extension MeasurementViewController {
         // 🔴 DIRETRIZ ARQUITETURAL INEGOCIÁVEL:
         // A tela NÃO salva no Firebase diretamente. Ela delega para a camada 'Services'.
         MeasurementRepository().save(currentMeasurement(), storagePath: storagePath,
+                                     sessionId: sessionId,
                                      sessionStartTime: sessionStartTime,
                                      deviceModel: UIDevice.current.model)
     }

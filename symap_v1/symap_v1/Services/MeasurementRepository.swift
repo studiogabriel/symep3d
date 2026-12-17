@@ -5,7 +5,7 @@ import FirebaseFirestore
 /// MeasurementRepository — persistência da medição no Firestore (Fase 1 da modularização).
 struct MeasurementRepository {
     
-    func save(_ m: Measurement, storagePath: String?, sessionStartTime: Date?, deviceModel: String) {
+    func save(_ m: Measurement, storagePath: String?, sessionId: String, sessionStartTime: Date?, deviceModel: String) {
         guard let user = Auth.auth().currentUser else { return }
         
         let db = Firestore.firestore()
@@ -28,6 +28,7 @@ struct MeasurementRepository {
         let measurementData: [String: Any] = [
             "userId": user.uid,
             "userEmail": user.email ?? "unknown",
+            "sessionId": sessionId, // mesmo valor gravado no pedido 3D (orders_stl)
             "timestamp": FieldValue.serverTimestamp(),
             "deviceModel": deviceModel,
             "dnpTotal": m.dnpTotal,

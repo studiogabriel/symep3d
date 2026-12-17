@@ -362,6 +362,8 @@ extension MeasurementViewController {
             
             let data: [String: Any] = [
                 "userId": user.uid,
+                "sessionId": self.sessionId, // mesmo valor gravado no laudo (measurements_log)
+                "patientName": self.patientName,
                 "stlUrl": "gerando_na_nuvem...",
                 "stlFileName": fileName,
                 "timestamp": FieldValue.serverTimestamp(),

@@ -94,6 +94,11 @@ class ConfiguratorViewController: UIViewController {
     // Callbacks para enviar a personalização de volta ao Espelho Virtual
     var onApplyCustomization: (([String: Float], UIColor?, SCNNode?) -> Void)?
     var selectedColorForExport: UIColor?
+
+    /// Atendimento de origem. Quem abrir o configurador deve repassar o sessionId e o
+    /// patientName da tela de medição, para o pedido ficar ligado ao laudo no painel.
+    var sessionId: String?
+    var patientName: String?
     
     var sceneView: SCNView!
     var glassesNode: SCNNode?
@@ -503,7 +508,7 @@ class ConfiguratorViewController: UIViewController {
             "Vertical_a": verticalSlider.value > 0 ? verticalSlider.value : 0
         ]
         
-        let data: [String: Any] = [
+        var data: [String: Any] = [
             "userId": user.uid,
             "stlUrl": "gerando_na_nuvem...",
             "stlFileName": fileName,
@@ -517,6 +522,8 @@ class ConfiguratorViewController: UIViewController {
                 "rightWidth": rightWidth
             ]
         ]
+        if let sessionId = sessionId { data["sessionId"] = sessionId }
+        if let patientName = patientName { data["patientName"] = patientName }
         
         // 1. Envia os dados para a Nuvem
         let docRef = Firestore.firestore().collection("orders_stl").addDocument(data: data)
