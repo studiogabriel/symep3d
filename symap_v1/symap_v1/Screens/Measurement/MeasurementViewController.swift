@@ -246,6 +246,10 @@ class MeasurementViewController: UIViewController, ARSCNViewDelegate, PKCanvasVi
     var jawWidth: Float = 0.0
     var cheekboneWidth: Float = 0.0
     var sessionStartTime: Date?
+    /// Identificador único deste atendimento (uma tela de medição = um paciente).
+    /// Vai igual no pedido 3D (orders_stl) e no laudo (measurements_log), para o painel
+    /// ligar um ao outro com segurança, sem depender de horário.
+    let sessionId: String = UUID().uuidString
     var nasalProfile: String = "Plano"
     var nasalProjection: Float = 0.0
     var eyeToCheekClearance: Float = 0.0
