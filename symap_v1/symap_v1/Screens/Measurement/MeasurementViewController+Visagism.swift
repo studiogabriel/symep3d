@@ -812,35 +812,23 @@ extension MeasurementViewController {
                 // 🔴 3. FALLBACK NATIVO (Se estiver offline, busca no Xcode)
                 print("⚠️ AVISO: A IA recomendou a linha '\(safeModelName)', mas não achou na nuvem. Usando nativo.")
                 
-                let usdcName = "sl_" + safeModelName
-                
-                guard let url = Bundle.main.url(forResource: usdcName, withExtension: "usdc"),
-                      let modelScene = try? SCNScene(url: url, options: nil) else { return }
-                
-                self.glassesNode?.removeFromParentNode()
-                let wrapperNode = SCNNode()
-                wrapperNode.name = "customGlasses"
-                
-                for child in modelScene.rootNode.childNodes { wrapperNode.addChildNode(child.clone()) }
-                
-                let (min, max) = wrapperNode.boundingBox
-                
-                wrapperNode.pivot = SCNMatrix4MakeTranslation((min.x + max.x) / 2, (min.y + max.y) / 2, (min.z + max.z) / 2)
-                            
-                            // 🔴 OVERRIDE PARA TESTE ISOLADO DO NUNU MASCULINO
-                            var offsetZ: Float = 0.050 // Padrão
-                            if safeModelName == "sl_nunu_masculino" {
-                                offsetZ = -0.025
-                            }
-                            
-                            wrapperNode.position = SCNVector3(0, 0.028, offsetZ)
-                
-                // 🔴 CORREÇÃO VITAL: Agora enviamos o nome com o Gênero exato para o motor torcer a malha!
-                self.applyAutoMorphs(to: wrapperNode, keyword: safeModelName)
-                
-                let targetFace = self.safeFaceCache ?? self.faceNode
-                targetFace?.addChildNode(wrapperNode)
-                self.glassesNode = wrapperNode
+                // Usa o mesmo carregamento do provador (loadCloudModel), que já lê o .usdc de dentro
+                // do app e aplica escala, material, posição e shape keys. A montagem manual que
+                // existia aqui não aplicava escala: a malha está em mm, então a armação ficava com
+                // ~136 metros de largura e a câmera ficava dentro dela (óculos "invisível").
+                // Escala e rotação espelham os documentos da coleção "models" no Firestore
+                // (conferido em 2026-12-18): escala 0.001 em todos; os 4 infantis usam rotX -1.57,
+                // os demais 0. Se um modelo for reexportado com outra orientação, ajustar aqui também.
+                let nativeRotX: Float = safeModelName.hasSuffix("_infantil") ? -1.57 : 0
+                let nativeModel = CloudGlassModel(
+                    id: "native_\(safeModelName)",
+                    name: safeModelName,
+                    fileUrl: "",
+                    scale: 0.001,
+                    position: SCNVector3(0, 0.028, 0.050),
+                    rotation: SCNVector3(nativeRotX, 0, 0)
+                )
+                self.loadCloudModel(model: nativeModel, showFakeLoading: false, bypassWarning: true)
             }
         }
 }

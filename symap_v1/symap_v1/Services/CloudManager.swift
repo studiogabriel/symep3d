@@ -20,10 +20,30 @@ class CloudManager {
     func fetchMyModels(completion: @escaping (Bool) -> Void) {
         guard let user = Auth.auth().currentUser else { completion(false); return }
         
-        db.collection("models").whereField("ownerId", isEqualTo: user.uid).getDocuments { (snap, err) in
-            guard let docs = snap?.documents, err == nil else { completion(false); return }
-            
-            self.availableModels = docs.map { doc in
+        // Catálogo compartilhado: app de uso interno, todas as contas veem os mesmos modelos.
+        // Antes filtrava por ownerId == uid, e contas novas ficavam com o menu de óculos vazio.
+        db.collection("models").getDocuments { (snap, err) in
+            guard let docs = snap?.documents, err == nil else {
+                print("⚠️ Catálogo de modelos não carregou: \(err?.localizedDescription ?? "sem documentos")")
+                completion(false)
+                return
+            }
+
+            // Se o mesmo modelo estiver cadastrado por mais de uma conta, mostra uma vez só
+            // (prioriza o documento da própria conta logada).
+            var seenNames = Set<String>()
+            let uniqueDocs = docs
+                .sorted { a, b in
+                    let aMine = (a.data()["ownerId"] as? String) == user.uid
+                    let bMine = (b.data()["ownerId"] as? String) == user.uid
+                    return aMine && !bMine
+                }
+                .filter { doc in
+                    let key = (doc.data()["name"] as? String ?? doc.documentID).lowercased()
+                    return seenNames.insert(key).inserted
+                }
+
+            self.availableModels = uniqueDocs.map { doc in
                 let d = doc.data()
                 return CloudGlassModel(
                     id: doc.documentID,
@@ -42,6 +62,8 @@ class CloudManager {
                     )
                 )
             }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            print("🟢 Catálogo carregado: \(self.availableModels.count) modelos")
             completion(true)
         }
     }
