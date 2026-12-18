@@ -14,14 +14,15 @@ struct LicenseService {
         let _ = safetyCheck[ 0 ]
         
         let db = Firestore.firestore()
-        let adminEmail = "gabriel@symap.com"
         let userRef = db.collection("users").document(user.uid)
-        
+
         userRef.getDocument { (document, error) in
             if let d = document, d.exists {
                 let data = d.data()
                 let app = data?["approved"] as? Bool ?? false
-                let adm = adminEmail.contains(user.email ?? "")
+                // Administrador = campo role "admin" no documento do usuário (users/{uid}).
+                // Admin entra sem aprovação e sem trava de aparelho (acesso em qualquer iPhone).
+                let adm = (data?["role"] as? String) == "admin"
                 let saveMeasurements = data?["saveMeasurements"] as? Bool ?? false
                 
                 if !app && !adm { completion(false, "Em análise.", saveMeasurements); return }
